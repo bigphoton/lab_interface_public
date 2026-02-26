@@ -1,0 +1,15 @@
+Number of Y datasets, 1
+Resolution BW, 100000.0
+Serial number, 15090732
+Video BW, 100000.0
+Notes, Measures spectrums with power
+Calibration date, 07-Sep-2015
+Power meter serial, P0011491
+Plotted, True
+Power meter model, PM100D
+Name, S148C
+Configuration, QCL - VOA - 99:1 -> 1: PM -> 99: BD - OSC
+Timestamp, 2019-06-25 12-07-12
+Original filename, C:\Users\it062703-admin\Desktop\Code\svn\LabInterface\trunk\labpy3\fig.csv
+
+Frequency (MHz), Amplitude (dBm)

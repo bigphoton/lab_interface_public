@@ -1,0 +1,2 @@
+,Local Time,Seconds since 1970 (s),T1k (K),Ts (K),Tp (K),T4k (K),T40k (K),Taux (K),Hs (V),Hp (W),H4k (W),H40k (W),P (Torr),PF (Torr),Compressor state,Vacuum pump state,VacValve state,Pump Speed (Hz),Pump Drive Current (A)
+0,2024-10-01 17:28:09,1727800089.2354093,nan,286.427856,291.460876,291.98413,291.844512,nan,nan,0.0,0.0,0.0,7.5e-05,nan,Off,On,Closed,900.0,0.56

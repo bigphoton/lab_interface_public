@@ -1,0 +1,139 @@
+
+
+import serial, re, time
+from collections import deque as fifo
+from random import shuffle
+from serial.tools import list_ports
+
+
+
+
+
+class tunics(object):
+	"""
+	Super class which handles serial communication, device identification, and logging.
+	
+	serial_port = None					Serial port object
+		serial_port_name = None				Name of serial port, eg 'COM1' or '/dev/tty1'
+		response_timeout = 0.050			Timeout for response or error to commands
+	"""
+
+	serial_port = None						# Serial port object
+	serial_port_name = None					# Name of serial port, eg 'COM1' or '/dev/tty1'
+	baudrate = 9600							# Serial port baud rate (signalling frequency, Hz)
+	response_timeout = 0.200				# Timeout for RESPONSE_OK or error to set commands
+
+
+	def __init__(self, *args, **kwargs):
+		#Initialiser.
+		# Get arguments from init
+		# Populate parameters, if provided
+		
+		for para in [ 'serial_port_name', 'response_timeout', 'baudrate']:
+			try:
+				self.__setattr__(para, kwargs[para])
+			except KeyError:
+				continue
+
+			
+		if 'serial_port_name' in kwargs:
+
+			self.serial_port = serial.Serial(self.serial_port_name, self.baudrate, timeout=self.response_timeout)
+	
+			
+		else:
+			raise AttributeError('At least serial_port_name must be specified on Qontroller initialisation.')
+		
+		# Set a time benchmark
+		self.init_time = time.time()
+		print ('\nConnected to Tunics laser on serial port {0}\n'.format(self.serial_port_name))
+	
+	
+	def __del__(self):
+		"""
+		Destructor.
+		"""
+		# Close serial port
+		if self.serial_port is not None and self.serial_port.is_open:
+			self.serial_port.close()
+	
+	def transmit (self, command_string):
+		"""
+		Low-level transmit data method.
+		"""
+		# Ensure serial port is open
+		if not self.serial_port.is_open:
+			self.serial_port.open()
+		
+		# Write to port
+		self.serial_port.write(command_string.encode('utf-8'))
+
+	
+	
+	def receive (self):
+		"""
+		Low-level receive data method which also checks for errors.
+		"""
+		# Ensure serial port is open
+		if not self.serial_port.is_open:
+			self.serial_port.open()
+		
+		# Read from port
+		lines = []
+		errs = []
+		
+		# Check if there's anything in the input buffer
+		while self.serial_port.in_waiting > 0:
+			# Get a line from the receive buffer
+			line = self.serial_port.readline().decode('utf-8')
+			
+			# Check if it's an error by parsing it
+			err = self.parse_error(line)
+			if err is None:
+				# No error, keep the line
+				lines.append(line)
+			else:
+				# Line represents an error, add to list
+				errs.append(err)
+		
+		# Add any errors we found to our log
+		for err in errs:
+			self.log_append(type='err', id=err['id'], ch=err['ch'], desc=err['desc'])
+		
+		return (lines, errs)
+
+	
+	def wait (self, seconds=0.0):
+		"""
+		Do nothing while watching for errors on the serial bus.
+		"""
+		start_time = time.time()
+		while time.time() < start_time + seconds:
+			self.receive()
+	
+
+
+	def laser_wavelength(self,wavelength):
+		if 1500<=wavelength<=1630:
+			self.transmit('L={0: 4.4f}\r'.format(wavelength))	
+		else:
+			raise RuntimeError('Wavelength not in acceptable range 1500 < lambda < 1630 nm')
+
+		return None
+		
+		
+	def laser_power(self,power):
+		if 0<=power<=25:
+			self.transmit('P={0: 4.4f}\r'.format(power))	
+		else:
+			raise RuntimeError('Power not in acceptable range 0 < P < 25 mW')
+		return None
+		
+		
+	def laser_switch(self,switch):
+		if switch==1:
+			self.transmit('ENABLE\r'.format(power))	
+		else:
+			self.transmit('DISABLE\r'.format(power))	
+		return None
+	

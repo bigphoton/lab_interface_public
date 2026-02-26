@@ -1,0 +1,116 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Sep 26 15:27:33 2016
+
+@author: jk5430
+"""
+
+from __future__ import print_function, division
+import __init__
+import visa, time
+
+class keithley_2450(object):
+	
+	def __init__(self):
+		self.rn = 0
+		self.rm = visa.ResourceManager()
+		self.inst = 0
+		self.buffername = "\"vbuf\""
+		self.output = False
+		
+	def connect(self, resourceName = 'USB0::0x05E6::0x2450::04131844::INSTR'):
+		self.rn = resourceName
+		self.reset()
+	
+	def reset(self):
+		self.inst = self.rm.open_resource(self.rn)
+# 		self.inst.write("*RST")
+# 		self.inst.write("*LANG SCPI")
+# 		self.inst.write("OUTP 0")
+# 		self.inst.write("TRACe:MAKE " + self.buffername + ", 10000")
+# 		
+	def setoutput(self, state):
+		'''
+		TRUE for on, FALSE for off
+		'''
+		self.inst.write("OUTP " + str(state*1))
+		self.output = state
+	
+	def setVolt(self, v):
+		self.inst.write(":SOUR:FUNC VOLT")
+		self.inst.write("SOUR:VOLT " + str(v))
+		
+	def setCurr(self, i):
+		self.inst.write(":SOUR:FUNC CURR")
+		self.inst.write("SOUR:CURR " + str(i))
+	
+	def setCurrLim(self, i):
+		self.inst.write("SOUR:VOLT:ILIM " + str(i))
+	
+	def setCurrRange(self, i):
+		self.inst.write("SENS:CURR:RANG " + str(i))
+
+	def getVolt(self):
+		return float(self.inst.query("MEAS:VOLT? \"vbuf\",READ"))
+	
+	def getCurr(self):
+		return float(self.inst.query("MEAS:CURR? \"vbuf\",READ"))
+	
+	def shutdown(self):
+		self.inst.write("*RST")
+		self.inst.write("OUTP 0")
+		time.sleep(0.1)
+		try:
+			self.rm.close()
+		except:
+			print ('Closing connection threw an error!')
+
+if __name__ == '__main__':
+#	 print(list_visa_instruments())
+
+# 	uA = 1e-6
+# 	mA = 1e-3
+	
+	k2450 = keithley_2450()
+	k2450.connect()
+	vol = k2450.getVolt()
+	print(vol)
+	
+# 	k2450.setCurr(3e-6)
+	
+	
+# 	time.sleep(5)
+# 	
+# # 	print (k2450.getVolt())
+# # 	print (k2450.getCurr())
+# 	
+# 	k2450.setVolt(0.)
+# 	
+# 	k2450.setoutput(True)
+# 	k2450.setCurrRange(100*uA)
+# 	k2450.setCurrLim(30*uA)
+# 	
+# # 	voltages = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+# 	voltages = [i for i in range(0, 35, 2)]
+# 	import time
+# 	
+# 	for v in voltages:
+# 		k2450.setVolt(round(float(v),2))
+# 		V, I = k2450.getVolt(),k2450.getCurr()/uA
+# 		print('V = {:.3f} V, I = {:.3f} uA, '.format(V, I), end='')
+# 		print('P = {:.3f} uW, R = {:.3f} Mohm'.format(I*V, V/I))
+# 		time.sleep(0.3)
+#  
+# 	k2450.setVolt(0)
+# # 	print (k2450.getVolt())
+# # 	print (k2450.getCurr())
+# 	
+# 	time.sleep(4)
+# 	k2450.setoutput(False)
+# 	
+# 	try:
+# # 		k2450.shutdown()
+# 		del(k2450)
+# 		print('del ( k2450 ) successful!')
+# 	except:
+# 		print('An error occurred')

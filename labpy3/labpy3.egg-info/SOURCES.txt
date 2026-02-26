@@ -1,0 +1,6 @@
+README.txt
+setup.py
+labpy3.egg-info/PKG-INFO
+labpy3.egg-info/SOURCES.txt
+labpy3.egg-info/dependency_links.txt
+labpy3.egg-info/top_level.txt

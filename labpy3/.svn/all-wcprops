@@ -1,0 +1,353 @@
+K 25
+svn:wc:ra_dav:version-url
+V 61
+/svn/Silicon/!svn/ver/5598/Projects/LabInterface/trunk/labpy3
+END
+testpermission.py
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/Silicon/!svn/ver/4847/Projects/LabInterface/trunk/labpy3/testpermission.py
+END
+bias_remote.py
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/Silicon/!svn/ver/3827/Projects/LabInterface/trunk/labpy3/bias_remote.py
+END
+powermeter.py
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/Silicon/!svn/ver/4617/Projects/LabInterface/trunk/labpy3/powermeter.py
+END
+misc.py
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/Silicon/!svn/ver/2018/Projects/LabInterface/trunk/labpy3/misc.py
+END
+fit_spectra_gaussian.py
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/Silicon/!svn/ver/2018/Projects/LabInterface/trunk/labpy3/fit_spectra_gaussian.py
+END
+phlib.h
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/Silicon/!svn/ver/3867/Projects/LabInterface/trunk/labpy3/phlib.h
+END
+oscilloscope.py
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/svn/Silicon/!svn/ver/3862/Projects/LabInterface/trunk/labpy3/oscilloscope.py
+END
+qontrol.py
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/3826/Projects/LabInterface/trunk/labpy3/qontrol.py
+END
+__init__.py
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/Silicon/!svn/ver/2155/Projects/LabInterface/trunk/labpy3/__init__.py
+END
+findpeaks.py
+K 25
+svn:wc:ra_dav:version-url
+V 74
+/svn/Silicon/!svn/ver/2157/Projects/LabInterface/trunk/labpy3/findpeaks.py
+END
+picoharp.py
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/Silicon/!svn/ver/4591/Projects/LabInterface/trunk/labpy3/picoharp.py
+END
+qontrol_new.py
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/Silicon/!svn/ver/4589/Projects/LabInterface/trunk/labpy3/qontrol_new.py
+END
+dckerr.py
+K 25
+svn:wc:ra_dav:version-url
+V 71
+/svn/Silicon/!svn/ver/5413/Projects/LabInterface/trunk/labpy3/dckerr.py
+END
+getchar.py
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/3870/Projects/LabInterface/trunk/labpy3/getchar.py
+END
+newport_motor.py
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/Silicon/!svn/ver/5598/Projects/LabInterface/trunk/labpy3/newport_motor.py
+END
+lockin.py
+K 25
+svn:wc:ra_dav:version-url
+V 71
+/svn/Silicon/!svn/ver/4942/Projects/LabInterface/trunk/labpy3/lockin.py
+END
+EposCmd32.dll
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/Silicon/!svn/ver/4113/Projects/LabInterface/trunk/labpy3/EposCmd32.dll
+END
+example.txt
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/example.txt
+END
+osa.py
+K 25
+svn:wc:ra_dav:version-url
+V 68
+/svn/Silicon/!svn/ver/4591/Projects/LabInterface/trunk/labpy3/osa.py
+END
+cryo_info.py
+K 25
+svn:wc:ra_dav:version-url
+V 74
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/cryo_info.py
+END
+keithley_2450.py
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/Silicon/!svn/ver/3862/Projects/LabInterface/trunk/labpy3/keithley_2450.py
+END
+_detectorConnection.py
+K 25
+svn:wc:ra_dav:version-url
+V 84
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/_detectorConnection.py
+END
+detectorConnection.py
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/Silicon/!svn/ver/4138/Projects/LabInterface/trunk/labpy3/detectorConnection.py
+END
+arroyoqontrol.py
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/Silicon/!svn/ver/3826/Projects/LabInterface/trunk/labpy3/arroyoqontrol.py
+END
+power_test.py
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/Silicon/!svn/ver/4118/Projects/LabInterface/trunk/labpy3/power_test.py
+END
+fieldFox.py
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/Silicon/!svn/ver/3862/Projects/LabInterface/trunk/labpy3/fieldFox.py
+END
+motor.py
+K 25
+svn:wc:ra_dav:version-url
+V 70
+/svn/Silicon/!svn/ver/4591/Projects/LabInterface/trunk/labpy3/motor.py
+END
+spectrum_keo.py
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/svn/Silicon/!svn/ver/4865/Projects/LabInterface/trunk/labpy3/spectrum_keo.py
+END
+lion.py
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/Silicon/!svn/ver/4141/Projects/LabInterface/trunk/labpy3/lion.py
+END
+mmap_connect.py
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/mmap_connect.py
+END
+nanomax_controller.py
+K 25
+svn:wc:ra_dav:version-url
+V 83
+/svn/Silicon/!svn/ver/4121/Projects/LabInterface/trunk/labpy3/nanomax_controller.py
+END
+fig.py
+K 25
+svn:wc:ra_dav:version-url
+V 68
+/svn/Silicon/!svn/ver/4076/Projects/LabInterface/trunk/labpy3/fig.py
+END
+nanomax_apt.py
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/Silicon/!svn/ver/4129/Projects/LabInterface/trunk/labpy3/nanomax_apt.py
+END
+wavejet.py
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/wavejet.py
+END
+SRSbias.py
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/3826/Projects/LabInterface/trunk/labpy3/SRSbias.py
+END
+listusb.sh
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/4120/Projects/LabInterface/trunk/labpy3/listusb.sh
+END
+heater.py
+K 25
+svn:wc:ra_dav:version-url
+V 71
+/svn/Silicon/!svn/ver/3826/Projects/LabInterface/trunk/labpy3/heater.py
+END
+fig.csv
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/fig.csv
+END
+helix.py
+K 25
+svn:wc:ra_dav:version-url
+V 70
+/svn/Silicon/!svn/ver/4591/Projects/LabInterface/trunk/labpy3/helix.py
+END
+superK.py
+K 25
+svn:wc:ra_dav:version-url
+V 71
+/svn/Silicon/!svn/ver/3827/Projects/LabInterface/trunk/labpy3/superK.py
+END
+set_bias_voltage.py
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/svn/Silicon/!svn/ver/3826/Projects/LabInterface/trunk/labpy3/set_bias_voltage.py
+END
+relative_to_absolute.py
+K 25
+svn:wc:ra_dav:version-url
+V 85
+/svn/Silicon/!svn/ver/2018/Projects/LabInterface/trunk/labpy3/relative_to_absolute.py
+END
+phdefin.h
+K 25
+svn:wc:ra_dav:version-url
+V 71
+/svn/Silicon/!svn/ver/3867/Projects/LabInterface/trunk/labpy3/phdefin.h
+END
+keithley.py
+K 25
+svn:wc:ra_dav:version-url
+V 73
+/svn/Silicon/!svn/ver/3827/Projects/LabInterface/trunk/labpy3/keithley.py
+END
+bias.py
+K 25
+svn:wc:ra_dav:version-url
+V 69
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/bias.py
+END
+auto_couple.py
+K 25
+svn:wc:ra_dav:version-url
+V 76
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/auto_couple.py
+END
+detector_debug.py
+K 25
+svn:wc:ra_dav:version-url
+V 79
+/svn/Silicon/!svn/ver/3863/Projects/LabInterface/trunk/labpy3/detector_debug.py
+END
+motor_traj.py
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/Silicon/!svn/ver/4593/Projects/LabInterface/trunk/labpy3/motor_traj.py
+END
+thorlabs_mdt.py
+K 25
+svn:wc:ra_dav:version-url
+V 77
+/svn/Silicon/!svn/ver/4148/Projects/LabInterface/trunk/labpy3/thorlabs_mdt.py
+END
+README.txt
+K 25
+svn:wc:ra_dav:version-url
+V 72
+/svn/Silicon/!svn/ver/1389/Projects/LabInterface/trunk/labpy3/README.txt
+END
+qontrolmotorgui.py
+K 25
+svn:wc:ra_dav:version-url
+V 80
+/svn/Silicon/!svn/ver/4591/Projects/LabInterface/trunk/labpy3/qontrolmotorgui.py
+END
+tunicsqontrol.py
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/Silicon/!svn/ver/1389/Projects/LabInterface/trunk/labpy3/tunicsqontrol.py
+END
+voa.py
+K 25
+svn:wc:ra_dav:version-url
+V 68
+/svn/Silicon/!svn/ver/2157/Projects/LabInterface/trunk/labpy3/voa.py
+END
+keithley_DMM6500.py
+K 25
+svn:wc:ra_dav:version-url
+V 81
+/svn/Silicon/!svn/ver/4134/Projects/LabInterface/trunk/labpy3/keithley_DMM6500.py
+END
+monochromator.py
+K 25
+svn:wc:ra_dav:version-url
+V 78
+/svn/Silicon/!svn/ver/3871/Projects/LabInterface/trunk/labpy3/monochromator.py
+END
+EposCmd64.dll
+K 25
+svn:wc:ra_dav:version-url
+V 75
+/svn/Silicon/!svn/ver/3827/Projects/LabInterface/trunk/labpy3/EposCmd64.dll
+END
+phlib.so
+K 25
+svn:wc:ra_dav:version-url
+V 70
+/svn/Silicon/!svn/ver/3868/Projects/LabInterface/trunk/labpy3/phlib.so
+END
+zaber_motor_diagnostic.py
+K 25
+svn:wc:ra_dav:version-url
+V 87
+/svn/Silicon/!svn/ver/4403/Projects/LabInterface/trunk/labpy3/zaber_motor_diagnostic.py
+END

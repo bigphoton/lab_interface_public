@@ -1,0 +1,375 @@
+from __future__ import print_function, division
+import __init__
+from numpy import std, array, arange
+import pyvisa, time
+import os
+import sys
+import powermeter 
+import lion
+import csv
+import datetime
+import keithley_DMM6500
+import matplotlib.pyplot as plt
+
+# Measure with Keithley 2450 Sourcemeter #
+
+class keithley_2450(object):
+	
+	def __init__(self):
+		self.rn = 0
+		self.rm = pyvisa.ResourceManager()
+		self.inst = 0
+		self.buffername = "\"vbuf\""
+		self.output = False
+		#04131844
+	def connect(self, resourceName = 'USB0::0x05E6::0x2450::04487877::INSTR'):
+		self.rn = resourceName
+		self.reset()
+	
+	def reset(self):
+		self.inst = self.rm.open_resource(self.rn)
+		self.inst.write("*RST")
+		self.inst.write("*LANG SCPI")
+		self.inst.write("OUTP 0")
+		self.inst.write("TRACe:MAKE " + self.buffername + ", 10000")
+# 		
+	def setoutput(self, state):
+		'''
+		TRUE for on, FALSE for off
+		'''
+		self.inst.write("OUTP " + str(state*1))
+		self.output = state
+	
+	def setVolt(self, v):
+		self.inst.write(":SOUR:FUNC VOLT")
+		self.inst.write("SOUR:VOLT " + str(v))
+		
+	def setCurr(self, i):
+		self.inst.write(":SOUR:FUNC CURR")
+		self.inst.write("SOUR:CURR " + str(i))
+	
+	def setCurrLim(self, i):
+		self.inst.write("SOUR:VOLT:ILIM " + str(i))
+	
+	def setCurrRange(self, i):
+		self.inst.write("SENS:CURR:RANG " + str(i))
+
+	def getVolt(self):
+		return float(self.inst.query("MEAS:VOLT? \"vbuf\",READ"))
+	
+	def getCurr(self):
+		return float(self.inst.query("MEAS:CURR? \"vbuf\",READ"))
+	
+	def shutdown(self):
+		self.inst.write("*RST")
+		self.inst.write("OUTP 0")
+		time.sleep(0.1)
+		try:
+			self.rm.close()
+		except:
+			print ('Closing connection threw an error!')
+
+
+# Reading power from powermeter using import statement and setting up measurement params
+print('Available instruments ...')
+rm = pyvisa.ResourceManager()
+serial_names=rm.list_resources()
+
+# Define powermeters
+
+pm_bar = powermeter.Powermeter(model = 'PM100D', unit = 'W', serial = 'P0011491', wavelength = '2048')
+#pm_cross = powermeter.Powermeter(model = 'PM100D', unit = 'W', serial = 'P0028720', wavelength = '2048')
+pm_cross = powermeter.Powermeter(model = 'PM100D', unit = 'W', serial = 'P0028719', wavelength = '2048')
+
+# Set up sourcemeter measurement
+uA = 1e-6
+mA = 1e-3
+current_limit = 100*uA
+
+k2450 = keithley_2450()
+k2450.connect()
+vol = k2450.getVolt()
+print('The starting voltage is {} V'.format(vol))
+time.sleep(5)
+# print(k2450.getCurr())
+
+k2450.setoutput(True)
+k2450.setCurrRange(current_limit/10)
+k2450.setCurrLim(current_limit)
+
+def mean(lst):
+	return sum(lst)/len(lst)
+
+# Define laser
+laser = lion.LionMotor()
+
+
+# Define measurement function
+def dual_measure_voltage_power(v_start, v_end, v_step, set_wavelength, average_samples):
+	Vs = []
+	ps_bar = []
+	ps_cross = []
+	t_start = time.time()
+	laser.move_to_wavelength(set_wavelength)
+	voltages = [i for i in arange(v_start,v_end,v_step)]
+	for v in voltages:
+		k2450.setVolt(round(float(v),3))
+		V, I = k2450.getVolt(),k2450.getCurr()/uA
+		print('V = {:.3f} V, I = {:.3f} uA, '.format(V, I), end='')
+		print('P = {:.3f} uW, R = {:.3f} Mohm'.format(I*V, V/I))
+		time.sleep(0.3)
+		Vs.append(k2450.getVolt())
+		# Perform average of 10 measures
+		n_av = average_samples
+		p_bar = []
+		p_cross = []
+		for i in range(n_av):
+			power_bar = pm_bar.measure()
+			p_bar.append(power_bar)
+			power_cross = pm_cross.measure()
+			p_cross.append(power_cross)
+
+		
+		ps_bar.append(mean(p_bar))
+		ps_cross.append(mean(p_cross))
+		
+		print('Average power is {} Watts at Bar Port'.format(mean(p_bar)))
+		print('Average power is {} Watts at Cross Port'.format(mean(p_cross)))
+		
+		# Time remainining
+		est_time = n_av*1.17*( len(voltages) )
+		time_remaining_mins = (est_time-(time.time()-t_start))/60
+		print ("Time remaining for this process is... {:} minutes".format(round(time_remaining_mins,3)))
+
+
+	
+	if V == v_end:
+		k2450.setVolt(0)
+
+	return Vs , ps_bar, ps_cross
+
+# Define measurement function
+def single_measure_voltage_power(v_start,v_end, v_step, set_wavelength, average_samples, device_output_port):
+	pm = pm_bar
+	if device_output_port == 4:
+		config = 'Bar'
+	else:
+		config = 'Cross'
+	Vs = []
+	ps = []
+	t_start = time.time()
+	laser.move_to_wavelength(set_wavelength)
+	voltages = [i for i in arange(v_start,v_end,v_step)]
+	for v in voltages:
+		k2450.setVolt(round(float(v),3))
+		V, I = k2450.getVolt(),k2450.getCurr()/uA
+		print('V = {:.3f} V, I = {:.3f} uA, '.format(V, I), end='')
+		print('P = {:.3f} uW, R = {:.3f} Mohm'.format(I*V, V/I))
+		time.sleep(0.3)
+		Vs.append(k2450.getVolt())
+		# Perform average of average_samples measures
+		n_av = average_samples
+		p = []
+		for i in range(n_av):
+			power = pm.measure()
+			p.append(power)
+
+		
+		ps.append(mean(p))
+		
+		print('Average power is {} Watts at {} Port'.format(mean(p),config))
+		
+		# Time remainining
+		est_time = n_av*1.17*( len(voltages) )
+		time_remaining_mins = (est_time-(time.time()-t_start))/60
+		print ("Time remaining for this process is... {:} minutes".format(round(time_remaining_mins,3)))
+
+
+	
+	if V == v_end:
+		k2450.setVolt(0)
+
+	return Vs , ps
+
+
+
+
+# Define the laser and reset wavelength params
+wl1 = 2045 #nm
+wl2 =  2055 #nm
+wl_step = 0.05 #nm
+
+
+
+# Set initial wavelength
+#laser.move_to_wavelength(wl1)
+
+# Voltages
+v_start = 0 # V
+v_end = 40 # V
+v_step = 1 # V
+
+
+
+k2450.setVolt(0)
+
+# Define measurement of spectral response
+def measure_spectral_response(v_start, v_end, v_step, wl1, wl2, wl_step):
+	Vs = []
+	pss = []
+	wls = []
+	Is = []
+	voltages =  [i for i in arange(v_start,v_end+v_step,v_step)]
+	lx = list(arange(wl1,wl2,wl_step))
+
+	pm = powermeter.Powermeter(model = 'PM100D', unit = 'W', serial = 'P0011491', wavelength = '2050')
+	
+	t_start = time.time()
+	for v in voltages:
+
+		k2450.setVolt(round(float(v),3))
+		V, I = k2450.getVolt(),k2450.getCurr()/uA
+		Vs.append(V)
+		Is.append(I)
+		print('V = {:.3f} V, I = {:.3f} uA, '.format(V, I), end='')
+		print('P = {:.3f} uW, R = {:.3f} Mohm'.format(I*V, V/I))
+		time.sleep(0.3)
+
+		ps = []
+		for x in lx:
+			laser.move_to_wavelength(x)
+			wl = laser.wavelength
+			wls.append(wl)
+			print ('The Lion wavelength is {} nm'.format(laser.wavelength))
+			power = pm.measure()
+			ps.append(power)
+			print('The powermeter measures {} W'.format(power))
+
+		pss.append(ps)
+		est_time = 1.178*( len(voltages) * (len(lx)) )
+		time_remaining_mins = (est_time-(time.time()-t_start))/60
+		print ("Time remaining for this process is... {:} minutes".format(round(time_remaining_mins,3)))
+	
+	print ("Took {:} seconds ({:} s per measurement)".format( time.time() - t_start, (time.time() - t_start)/( len(voltages) * len(lx) )))
+	file_name = 'MM3SpectralVoltageResponse{}V.csv'.format(v_end)
+	with open(file_name, 'w+') as f:
+		writer = csv.writer(f)
+		writer.writerow(['Voltage set (V)', 'Volt measured (V)','I (uA)','Resistance (MOhm)', 'Power (W)'])
+		writer.writerow(['', '', '', 'Wavelength (nm)'] + lx)
+
+		for i in range(len(Vs)):
+			writer.writerow([voltages[i], Vs[i], Is[i], Vs[i]/Is[i] ] + pss[i] )
+	
+	os.chmod(file_name, 0o644)
+
+	if V == v_end+v_step:
+		k2450.setVolt(0)
+
+	return
+
+
+
+# Define measurement of spectral response for both photodiodes
+def dual_spectral_response(v_start, v_end, v_step, wl1, wl2, wl_step, DUT):
+	Vs = []
+	pss_bar = []
+	pss_cross = []
+	wls = []
+	Is = []
+	voltages =  [i for i in arange(v_start,v_end+v_step,v_step)]
+	
+	lx = list(arange(wl1,wl2,wl_step))
+	t_start = time.time()
+	for v in voltages:
+		k2450.setVolt(round(float(v),3))
+		V, I = k2450.getVolt(),k2450.getCurr()/uA
+		Vs.append(V)
+		Is.append(I)
+		print('V = {:.3f} V, I = {:.3f} uA, '.format(V, I), end='')
+		print('P = {:.3f} uW, R = {:.3f} Mohm'.format(I*V, V/I))
+		time.sleep(0.3)
+
+		ps_bar = []
+		ps_cross = []
+		for x in lx:
+			laser.move_to_wavelength(x)
+			wl = laser.wavelength
+			wls.append(wl)
+			print ('The Lion wavelength is {} nm'.format(laser.wavelength))
+			# Measure the powermeters
+			power_bar = pm_bar.measure()
+			ps_bar.append(power_bar)
+			power_cross = pm_cross.measure()
+			ps_cross.append(power_cross)
+			print('The powermeter at Bar port measures {} Watts'.format(power_bar))
+			print('The powermeter at Cross port measures {} Watts'.format(power_cross))
+		pss_bar.append(ps_bar)	
+		pss_cross.append(ps_cross)
+		# Time estimation
+		est_time = 1.18*( len(voltages) * (len(lx)) )
+		time_remaining_mins = (est_time-(time.time()-t_start))/60
+		print ("Time remaining for this process is... {:} minutes".format(round(time_remaining_mins,3)))
+	
+	print ("Took {:} seconds ({:} s per measurement)".format( time.time() - t_start, (time.time() - t_start)/( len(voltages) * len(lx) )))
+	# Look at bar and cross
+	file_name = '{}DualSpectralResponse_Full_{}V.csv'.format(DUT,v_end)
+	with open(file_name, 'w+') as f:
+		writer = csv.writer(f)
+		writer.writerow(['Voltage set (V)', 'Volt measured (V)','I (uA)','Resistance (MOhm)', 'Power (dBm), Bar', 'Power (dBm), Cross'])
+		writer.writerow(['', '', '','Wavelength (nm)'] + lx + lx)
+
+		for i in range(len(Vs)):
+			writer.writerow([voltages[i], Vs[i], Is[i], Vs[i]/Is[i] ] + pss_bar[i] + pss_cross[i])
+	
+	# Permissions for reading and writing these csv's
+	os.chmod(file_name, 0o644)
+
+	if V == v_end+v_step:
+		k2450.setVolt(0)
+
+	return
+
+
+# Make instances of measurements using our new functions 
+
+#measure_spectral_response(v_start = 0, v_end = 25, v_step = 1, wl1 = 2030, wl2 = 2070, wl_step = 0.5)
+#single_measure_voltage_power(v_start = 0, v_end = 25, v_step = 0.1, set_wavelength = 2048, average_samples = 100, device_output_port = 4)
+#dual_spectral_response(v_start = 0, v_end = 25, v_step = 0.5, wl1 = 2030, wl2 = 2070, wl_step = 0.05, DUT = 'MM3')
+
+#laser.move_to_wavelength(2048)
+
+ 
+Vs, ps_bar, ps_cross = dual_measure_voltage_power(v_start = 0, v_end = 28, v_step = 1, set_wavelength = 2048, average_samples = 100)
+set_wavelength = 2048 # nm
+v_st = 1 # V
+v_end = 28 # V
+# Save the electrical data
+fn = 'MM3AvPV_Response_{}V_wl{}.csv'.format(v_end,set_wavelength)
+with open(fn, 'w') as f:
+	writer = csv.writer(f)
+	writer.writerows(zip(Vs,ps_bar,ps_cross))
+	os.chmod(fn, 0o644)
+
+#p_w_bar = [1e-3*(10**(i/10)) for i in ps_bar]
+#p_w_cross = [1e-3*(10**(i/10)) for i in ps_cross]
+
+# Plotting 
+plt.figure(1) 
+plt.plot(Vs, ps_bar, 'b.', label = 'P_Bar (ports 1-4)')
+plt.plot(Vs, ps_cross, 'r.', label = 'P_Cross (ports 1-3)')
+# plt.plot(Vs, phi)
+plt.title('Power v. voltage MM3 MZM lower arm wl = 2048 nm')
+plt.ylabel('Power (W)')
+plt.xlabel('Reverse Bias Voltage (V)')
+
+plt.show()
+
+
+# Set voltage to zero
+laser.move_to_wavelength(2048)
+k2450.setVolt(0)
+
+# Confirm it is all done
+
+print('All Done!')
+	

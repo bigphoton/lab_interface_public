@@ -1,0 +1,175 @@
+# Author: Jake Biele
+
+import visa
+from collections import OrderedDict
+import numpy as np
+from labpy3 import  fig
+import time
+from time import sleep
+
+DEFAULT_PORT = 'TCPIP0::169.254.42.163::inst0::INSTR'
+
+'''Need to correct the IP in the string above each time the SA is turned on and connected.
+    This can be found by following System -> System Configuration -> More -> LAN on the SA.'''
+
+class SpectrumAnalyser(object):
+    
+    def __init__(self, port = DEFAULT_PORT, timeout_ms = 12000):
+        
+        print ('Searching for devices...')
+        rm = visa.ResourceManager()
+        
+        self.instr = rm.open_resource(port)
+        print ('Device identifies as {:}'.format(self.instr.query('*IDN?')))
+        
+        self.instr.timeout = timeout_ms
+        
+        # Clear the event status registers and empty the error queue
+        self.instr.write("*CLS")
+        
+        # Query identification string *IDN?
+        self.instr.write("*IDN?")
+        
+        print (self.instr.read())
+        
+        # Error Check
+        print (self.Errcheck())
+    
+    # Error Checker
+    def Errcheck(self):
+    
+        myError = []
+        ErrorList = self.instr.query("SYST:ERR?").split(',')
+        Error = ErrorList[0]
+    
+        if int(Error) == 0:
+    
+            print ("+0, No Error!")
+    
+        else:
+    
+         while int(Error)!=0:
+    
+            print ("Error #: " + ErrorList[0])
+            print ("Error Description: " + ErrorList[1])
+    
+            myError.append(ErrorList[0])
+            myError.append(ErrorList[1])
+    
+            ErrorList = self.instr.query("SYST:ERR?").split(',')
+    
+            Error = ErrorList[0]
+            myError = list(myError)
+    
+        return myError
+    
+    def get_state(self):
+        return self.instr.query('*OPC?')
+    
+    def set_SA(self):
+        self.instr.query("INST:SEL 'SA'")
+        self.get_state()
+        return 
+        
+    def get_numberOfPoints(self):
+        points = self.instr.query("SENS:SWE:POIN?")
+        return float(points)
+    
+    def get_startFrequency(self):
+        start = self.instr.query("SENS:FREQ:START?")
+        return float(start)
+
+    def get_stopFrequency(self):
+        stop = self.instr.query("SENS:FREQ:STOP?")
+        return float(stop)
+
+    def set_triggerMode(self):
+        trig = self.instr.query("INIT:CONT OFF")
+        return trig
+        
+    def get_bandWidths(self):
+        self.instr.write("SENS:BAND:RES?")
+        res = self.instr.read()
+        self.instr.write("SENS:BAND:VID?")
+        vid = self.instr.read()
+        return float(res), float(vid)
+    
+    def get_sweeptime(self):
+        time = self.instr.query("SENS:SWE:MTIM?")
+        return float(time)
+        
+    def acquire_trace(self):
+        
+        # Wait for full sweep:
+        seconds = self.get_sweeptime()
+        print(seconds)
+        buffer = 10
+        time.sleep(seconds+buffer)
+        
+        # Setup stimulus array
+        start = self.get_startFrequency()
+        stop = self.get_stopFrequency()
+
+        points = self.get_numberOfPoints()
+        Array = np.linspace(start,stop,points)
+        # Trigger
+        
+        # Acquire data
+        SA_Trace_Data =  self.instr.query("TRACE:DATA?")
+        self.get_state()
+        
+        SA_Trace_Data_Array = SA_Trace_Data.split(",")
+        SA_Trace_Data_Array = [float(i) for i in SA_Trace_Data_Array]
+        
+        print('Acquire Complete!')
+        
+        return Array.tolist(), SA_Trace_Data_Array
+        
+    def plot_trace(self, filename = '', metadata_kvps = {}):
+        
+        X, Y = self.acquire_trace()
+
+        plot = fig.fig(X/1e6, Y)
+        plot.x_label = 'Frequency (MHz)'
+        plot.y_label = 'Amplitude (dBm)'
+        
+        if filename:
+            plot.plot(target = 'file',
+                      filename = filename if filename.endswith('.pdf') else filename + '.pdf')
+            
+            metadata = OrderedDict()
+            metadata.update(metadata_kvps)
+            
+            res, vid = self.get_bandWidths()
+             
+            metadata['Resolution bandwidth'] = res
+            metadata['Video bandwidth'] = vid
+            
+            data = [X] + [Y]
+            csv_data = []
+            for line in zip(*data):
+                csv_data.append(line)
+                
+            fig.write_to_csv(csv_data,
+                             filename = filename if filename.endswith('.csv') else filename + '.csv',
+                             metadata_kvps = metadata,
+                             top_labels = ['Frequency'] + ['Amplitude (dBm)']
+                             )    
+            
+        else:
+            plot.plot(target = 'screen')
+        
+        print ('done')
+        
+        
+    def __del__(self):
+        
+        self.instr.clear()
+        self.instr.close()
+        
+if __name__ == '__main__':
+
+    SA = SpectrumAnalyser()
+   
+    SA.plot_trace()
+    
